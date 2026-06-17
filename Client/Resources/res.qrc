@@ -1,0 +1,43 @@
+<RCC>
+    <qresource prefix="/img">
+        <file>topPage/min.png</file>
+        <file>topPage/close.png</file>
+        <file>topPage/max.png</file>
+        <file>leftMenuPage/setting.png</file>
+        <file>leftMenuPage/home.png</file>
+        <file>topPage/menu.png</file>
+        <file>leftMenuPage/competition.png</file>
+        <file>leftMenuPage/practice.png</file>
+        <file>topPage/back.png</file>
+        <file>topPage/login.png</file>
+        <file>loginPopup/wordGameIcon.png</file>
+        <file>loginPopup/clear.png</file>
+        <file>loginPopup/eyeNoShow.png</file>
+        <file>loginPopup/eyeShow.png</file>
+        <file>practice/default.jpg</file>
+        <file>wordGamePage/setting.png</file>
+        <file>leftMenuPage/help.png</file>
+        <file>wordGamePage/modify.png</file>
+        <file>wordGamePage/remove.png</file>
+        <file>wordGamePage/insert.png</file>
+        <file>practice/remove.png</file>
+        <file>practice/add.png</file>
+        <file>practice/3.jpg</file>
+        <file>practice/1.jpg</file>
+        <file>practice/2.jpg</file>
+        <file>practice/4.jpg</file>
+        <file>practice/5.jpg</file>
+        <file>practice/6.jpg</file>
+        <file>practice/rightArrow.png</file>
+        <file>practice/delete.png</file>
+        <file>practice/complete.png</file>
+    </qresource>
+    <qresource prefix="/utils">
+        <file>shader/ImageColorChange.frag</file>
+        <file>shader/ImageColorChange.frag.qsb</file>
+        <file>shader/ImageVertexColorChange.vert</file>
+        <file>shader/ImageVertexColorChange.vert.qsb</file>
+        <file>shader/WordChange.frag</file>
+        <file>shader/WordChange.frag.qsb</file>
+    </qresource>
+</RCC>

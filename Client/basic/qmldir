@@ -1,0 +1,4 @@
+module WordGame
+singleton BasicConfig 1.0 BasicConfig.qml
+singleton AppRouter 1.0 AppRouter.qml
+singleton AppToast 1.0 AppToast.qml

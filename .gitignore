@@ -1,0 +1,94 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Environment and local config
+.env
+.env.*
+!.env.example
+Server/configs/config.yaml
+Client/config.local.ini
+
+# Logs and temp files
+*.log
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Recovery / local handoff artifacts
+recovery/
+context_summary.md
+
+# CMake / Qt build outputs
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+CMakeCache.txt.prev
+cmake_install.cmake
+compile_commands.json
+.cmake/
+.qt/
+.qtc/
+.qt_plugins/
+qmltypes/
+*.qmlc
+*.jsc
+
+# Client local build and runtime artifacts
+Client/build/
+Client/build-*/
+Client/cmake-build-*/
+Client/Cache/
+Client/CMakeLists.txt.user*
+Client/.qtc/
+Client/Database/
+WordGame/build/
+
+# Keep packaged client seed data tracked.
+*.db
+*.sqlite
+*.sqlite3
+!Client/seeds/book_seed.db
+
+# C / C++ binaries and intermediate files
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+*.o
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.idb
+*.res
+*.rc.depends
+*.manifest
+
+# Go build/test outputs
+Server/bin/
+Server/tmp/
+Server/cache/
+*.test
+coverage.out
+coverage.html
+
+# Docker/local volumes
+docker-compose.override.yml
+postgres-data/
+pgdata/
+data/
+
+# Local scratch
+codeforces.cpp
