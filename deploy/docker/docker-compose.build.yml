@@ -1,0 +1,12 @@
+services:
+  migrate:
+    build:
+      context: ../../Server
+      dockerfile: Dockerfile
+    image: ${WORDGAME_SERVER_IMAGE:-wordgame-server:local}
+
+  server:
+    build:
+      context: ../../Server
+      dockerfile: Dockerfile
+    image: ${WORDGAME_SERVER_IMAGE:-wordgame-server:local}

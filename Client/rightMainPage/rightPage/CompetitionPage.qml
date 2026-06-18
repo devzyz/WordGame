@@ -15,13 +15,13 @@ Item {
 
     property int pageMode: 0
     property bool loading: false
+    readonly property int challengeWordLimit: 10
     property var eventList: []
-    property var rankingList: []
-    property var ratingInfo: ({ "rating": 0, "totalMatches": 0, "winCount": 0, "bestRank": 0 })
+    property var ratingInfo: ({ "rating": 0, "totalMatches": 0 })
+    property var lastRecord: ({})
     property int selectedEventId: 0
     property string selectedEventTitle: ""
     property int selectedEventMode: 0
-    property int selectedEventWordLimit: 0
     property int selectedEventTimeLimitSeconds: 0
     property bool wordsLoading: false
     property var answerWords: []
@@ -41,29 +41,45 @@ Item {
     property int answerErrorCount: 0
     property bool submitting: false
 
-    signal duelModeClicked()
-    signal ladderModeClicked()
-
     function openLadderMode() {
         pageMode = 1
         loading = true
         eventList = []
-        rankingList = []
+        lastRecord = ({})
         selectedEventId = 0
         selectedEventTitle = ""
         selectedEventMode = 0
-        selectedEventWordLimit = 0
         selectedEventTimeLimitSeconds = 0
         wordsLoading = false
         competitionMgr.RequestEvents(0)
         competitionMgr.RequestRating()
+        pushCompetitionBackHandler()
+    }
 
+    function pushCompetitionBackHandler() {
         AppRouter.pushBackHandler(function() {
-            competitionItem.pageMode = 0
-            competitionItem.loading = false
-            competitionItem.wordsLoading = false
-            competitionItem.resetAnswerState()
+            competitionItem.handleBackNavigation()
         })
+    }
+
+    function handleBackNavigation() {
+        if (competitionItem.pageMode === 2) {
+            if (competitionItem.submitting) {
+                competitionItem.pushCompetitionBackHandler()
+                AppToast.show("成绩提交中，请稍候", BasicConfig.failedColor)
+                return
+            }
+
+            competitionItem.pageMode = 1
+            competitionItem.resetAnswerState()
+            competitionItem.pushCompetitionBackHandler()
+            return
+        }
+
+        competitionItem.pageMode = 0
+        competitionItem.loading = false
+        competitionItem.wordsLoading = false
+        competitionItem.resetAnswerState()
     }
 
     function modeRuleText(eventItem) {
@@ -71,11 +87,11 @@ Item {
             return "限定" + eventItem.timeLimitSeconds + "秒，按完成单词数计分"
         }
 
-        return "限定" + eventItem.wordLimit + "词，按完成耗时计分"
+        return "限定" + competitionItem.challengeWordLimit + "词，按完成耗时计分"
     }
 
-    function accuracyText(value) {
-        return Math.round(value * 10000) / 100 + "%"
+    function signedDeltaText(value) {
+        return value > 0 ? "+" + value : "" + value
     }
 
     function resetAnswerState() {
@@ -99,7 +115,7 @@ Item {
     }
 
     function startTimeLimitedCompetition(words) {
-        var usableWords = words.slice()
+        var usableWords = words.slice(0, Math.min(competitionItem.challengeWordLimit, words.length))
         if (usableWords.length === 0) {
             AppToast.show("当前比赛没有可用单词", BasicConfig.failedColor)
             return
@@ -124,7 +140,7 @@ Item {
     }
 
     function startFixedWordCompetition(words) {
-        var targetCount = selectedEventWordLimit > 0 ? selectedEventWordLimit : 5
+        var targetCount = competitionItem.challengeWordLimit
         var usableWords = words.slice(0, Math.min(targetCount, words.length))
         if (usableWords.length === 0) {
             AppToast.show("当前比赛没有可用单词", BasicConfig.failedColor)
@@ -239,13 +255,13 @@ Item {
             rowSpacing: 20
 
             ModeSelectItem {
+                visible: false
                 width: (parent.width - parent.columnSpacing * 2) / 3
                 titleText: "双人对战"
                 descriptionText: "实时对局"
                 source: "qrc:/img/practice/5.jpg"
 
                 onClicked: {
-                    competitionItem.duelModeClicked()
                     AppToast.show("双人对战待实现", BasicConfig.successColor)
                 }
             }
@@ -253,11 +269,10 @@ Item {
             ModeSelectItem {
                 width: (parent.width - parent.columnSpacing * 2) / 3
                 titleText: "天梯赛"
-                descriptionText: "排位积分"
+                descriptionText: "单人挑战"
                 source: "qrc:/img/practice/6.jpg"
 
                 onClicked: {
-                    competitionItem.ladderModeClicked()
                     competitionItem.openLadderMode()
                 }
             }
@@ -273,20 +288,6 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
-
-            MyButton {
-                Layout.preferredWidth: 72
-                btnText: "返回"
-                btnDefColor: "#E0E0E0"
-                btnHovColor: "#D0D0D0"
-                btnPressColor: "#B0B0B0"
-
-                onPress: {
-                    competitionItem.pageMode = 0
-                    competitionItem.loading = false
-                    competitionItem.resetAnswerState()
-                }
-            }
 
             Label {
                 Layout.fillWidth: true
@@ -308,9 +309,6 @@ Item {
                     competitionItem.loading = true
                     competitionMgr.RequestEvents(0)
                     competitionMgr.RequestRating()
-                    if (competitionItem.selectedEventId > 0) {
-                        competitionMgr.RequestRanking(competitionItem.selectedEventId)
-                    }
                 }
             }
         }
@@ -343,7 +341,16 @@ Item {
                 }
 
                 Label {
-                    text: "高排名 " + competitionItem.ratingInfo.winCount
+                    visible: competitionItem.lastRecord.id > 0
+                    text: "本次得分 " + competitionItem.lastRecord.matchScore
+                    color: "#D8DEE9"
+                    font.family: BasicConfig.defaultFont
+                    font.pixelSize: 14
+                }
+
+                Label {
+                    visible: competitionItem.lastRecord.id > 0
+                    text: "正确 " + competitionItem.lastRecord.correctCount + "/" + competitionItem.lastRecord.totalWords
                     color: "#D8DEE9"
                     font.family: BasicConfig.defaultFont
                     font.pixelSize: 14
@@ -351,12 +358,18 @@ Item {
 
                 Label {
                     Layout.fillWidth: true
-                    text: competitionItem.ratingInfo.bestRank > 0 ? "历史最好第" + competitionItem.ratingInfo.bestRank : "暂无历史排名"
-                    color: "#D8DEE9"
+                    visible: competitionItem.lastRecord.id > 0
+                    text: "积分 " + competitionItem.signedDeltaText(competitionItem.lastRecord.ratingDelta)
+                    color: competitionItem.lastRecord.ratingDelta >= 0 ? "#67C23A" : "#F56C6C"
                     font.family: BasicConfig.defaultFont
                     font.pixelSize: 14
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideRight
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    visible: !(competitionItem.lastRecord.id > 0)
                 }
             }
         }
@@ -473,121 +486,10 @@ Item {
                                         competitionItem.selectedEventId = modelData.id
                                         competitionItem.selectedEventTitle = modelData.title
                                         competitionItem.selectedEventMode = modelData.mode
-                                        competitionItem.selectedEventWordLimit = modelData.wordLimit
                                         competitionItem.selectedEventTimeLimitSeconds = modelData.timeLimitSeconds
-                                        competitionItem.rankingList = []
                                         competitionItem.wordsLoading = true
-                                        competitionMgr.RequestEventWords(modelData.id)
-                                        competitionMgr.RequestRanking(modelData.id)
+                                        competitionMgr.RequestEventWords(modelData.id, competitionItem.challengeWordLimit)
                                     }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.preferredWidth: 320
-                Layout.fillHeight: true
-                radius: 8
-                color: "#22242D"
-                border.color: "#3A3D49"
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 10
-
-                    Label {
-                        Layout.fillWidth: true
-                        text: competitionItem.selectedEventTitle.length > 0 ? "排行：" + competitionItem.selectedEventTitle : "排行榜"
-                        color: "#FFFFFF"
-                        font.family: BasicConfig.defaultFont
-                        font.pixelSize: 18
-                        font.bold: true
-                        elide: Text.ElideRight
-                    }
-
-                    Label {
-                        Layout.fillWidth: true
-                        visible: competitionItem.selectedEventId === 0
-                        text: "请选择比赛"
-                        color: "#B0B0B0"
-                        font.family: BasicConfig.defaultFont
-                        font.pixelSize: 14
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    Label {
-                        Layout.fillWidth: true
-                        visible: competitionItem.selectedEventId > 0 && competitionItem.rankingList.length === 0
-                        text: "暂无排行"
-                        color: "#B0B0B0"
-                        font.family: BasicConfig.defaultFont
-                        font.pixelSize: 14
-                        horizontalAlignment: Text.AlignHCenter
-                    }
-
-                    ListView {
-                        Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        spacing: 8
-                        visible: competitionItem.rankingList.length > 0
-                        model: competitionItem.rankingList
-
-                        delegate: Rectangle {
-                            width: ListView.view.width
-                            height: 76
-                            radius: 8
-                            color: "#2B2D36"
-                            border.color: "#444855"
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.margins: 10
-                                spacing: 10
-
-                                Label {
-                                    Layout.preferredWidth: 42
-                                    text: "#" + modelData.rankNo
-                                    color: "#67C23A"
-                                    font.family: BasicConfig.defaultFont
-                                    font.pixelSize: 16
-                                    font.bold: true
-                                }
-
-                                ColumnLayout {
-                                    Layout.fillWidth: true
-                                    spacing: 4
-
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: modelData.username.length > 0 ? modelData.username : "用户" + modelData.userId
-                                        color: "#FFFFFF"
-                                        font.family: BasicConfig.defaultFont
-                                        font.pixelSize: 14
-                                        elide: Text.ElideRight
-                                    }
-
-                                    Label {
-                                        Layout.fillWidth: true
-                                        text: "得分" + modelData.matchScore + "，正确" + modelData.correctCount + "/" + modelData.totalWords
-                                        color: "#C6CAD3"
-                                        font.family: BasicConfig.defaultFont
-                                        font.pixelSize: 12
-                                        elide: Text.ElideRight
-                                    }
-                                }
-
-                                Label {
-                                    Layout.preferredWidth: 58
-                                    text: competitionItem.accuracyText(modelData.accuracy)
-                                    color: "#D8DEE9"
-                                    font.family: BasicConfig.defaultFont
-                                    font.pixelSize: 12
-                                    horizontalAlignment: Text.AlignRight
                                 }
                             }
                         }
@@ -606,21 +508,6 @@ Item {
         RowLayout {
             Layout.fillWidth: true
             spacing: 12
-
-            MyButton {
-                Layout.preferredWidth: 72
-                enabled: !competitionItem.submitting
-                opacity: enabled ? 1.0 : 0.65
-                btnText: "返回"
-                btnDefColor: "#E0E0E0"
-                btnHovColor: "#D0D0D0"
-                btnPressColor: "#B0B0B0"
-
-                onPress: {
-                    competitionItem.pageMode = 1
-                    competitionItem.resetAnswerState()
-                }
-            }
 
             Label {
                 Layout.fillWidth: true
@@ -750,26 +637,16 @@ Item {
             AppToast.show("当前比赛模式暂不支持", BasicConfig.failedColor)
         }
 
-        function onSig_competition_ranking_loaded(eventId, records) {
-            if (eventId !== competitionItem.selectedEventId) {
-                return
-            }
-
-            competitionItem.rankingList = records
-        }
-
         function onSig_competition_rating_loaded(rating) {
             competitionItem.ratingInfo = rating
         }
 
         function onSig_competition_record_submitted(record, rating) {
             competitionItem.ratingInfo = rating
+            competitionItem.lastRecord = record
             competitionItem.pageMode = 1
             competitionItem.submitting = false
             AppToast.show("成绩已提交，竞赛分变化：" + record.ratingDelta, BasicConfig.successColor)
-            if (competitionItem.selectedEventId > 0) {
-                competitionMgr.RequestRanking(competitionItem.selectedEventId)
-            }
             competitionItem.resetAnswerState()
         }
 
@@ -787,6 +664,10 @@ Item {
         function onSig_http_error(message) {
             if (competitionItem.pageMode === 1) {
                 competitionItem.loading = false
+                competitionItem.wordsLoading = false
+            }
+            if (competitionItem.pageMode === 2) {
+                competitionItem.submitting = false
             }
         }
     }

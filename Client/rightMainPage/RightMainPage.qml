@@ -31,11 +31,12 @@ Rectangle {
             rightMainItem.showRootPage("rightPage/SettingPage.qml")
         }
 
-        function onSig_open_wordgame_page(bookId, category, state) {
+        function onSig_open_wordgame_page(bookId, category, state, allowEdit) {
             rightMainStackView.push("WordGamePage.qml", {
                                         "bookId": bookId,
                                         "category": category,
-                                        "state": state
+                                        "state": state,
+                                        "allowEdit": allowEdit === true
                                     })
             AppRouter.pushBackHandler(function() {
                 if (rightMainStackView.depth > 1) {

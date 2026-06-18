@@ -7,7 +7,7 @@ QtObject {
     signal sig_open_competition_page()
     signal sig_open_setting_page()
     signal sig_open_login_popup()
-    signal sig_open_wordgame_page(var bookId, var category, var state)
+    signal sig_open_wordgame_page(var bookId, var category, var state, var allowEdit)
 
     property var backHandlers: []
 
@@ -53,7 +53,7 @@ QtObject {
         sig_open_login_popup()
     }
 
-    function openWordGamePage(bookId, category, state) {
-        sig_open_wordgame_page(bookId, category, state)
+    function openWordGamePage(bookId, category, state, allowEdit) {
+        sig_open_wordgame_page(bookId, category, state, allowEdit)
     }
 }

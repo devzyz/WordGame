@@ -2,6 +2,7 @@ import QtQuick 2.15
 import "../../../commonUI"
 import "../../../basic"
 
+// 词书选择页顶部操作栏，负责切换删除/完成状态。
 Item {
     id: topMenuItem
     anchors.left: parent.left
@@ -13,12 +14,14 @@ Item {
 
     signal removeImgSignal()    // 发送删除 / 确认被点击信号
 
+    // 右侧操作按钮容器。
     Row {
         anchors.right: parent.right
         height: parent.height
         width: 100
         spacing: 10
 
+        // 删除/完成状态切换按钮。
         ShaderImage {
             id: removeImg
             anchors.verticalCenter: parent.verticalCenter
@@ -26,6 +29,7 @@ Item {
             effectColor: "white"
             defaultColor: BasicConfig.iconDefaultColor
 
+            // 点击后切换图标颜色并通知外层页面。
             onClicked: {
                 if (wordBankDeleteIsShow) {
                     effectColor = "white"

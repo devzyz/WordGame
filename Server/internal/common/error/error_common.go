@@ -1,7 +1,5 @@
 package apperr
 
-import "net/http"
-
 const (
 	CodeSuccess             ErrorCodes = 0     // 成功
 	CodeSystemBadRequest    ErrorCodes = 10000 // 请求参数错误
@@ -10,7 +8,7 @@ const (
 )
 
 var (
-	ErrSystemBadRequest    = NewAppError(http.StatusBadRequest, CodeSystemBadRequest)
-	ErrSystemUnauthorized  = NewAppError(http.StatusUnauthorized, CodeSystemUnauthorized)
-	ErrSystemInternalError = NewAppError(http.StatusInternalServerError, CodeSystemInternalError)
+	ErrSystemBadRequest    = NewAppError(CodeSystemBadRequest)
+	ErrSystemUnauthorized  = NewAppError(CodeSystemUnauthorized)
+	ErrSystemInternalError = NewAppError(CodeSystemInternalError)
 )

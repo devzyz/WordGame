@@ -25,6 +25,9 @@ temp/
 # Recovery / local handoff artifacts
 recovery/
 context_summary.md
+planing.md
+test/
+docs/
 
 # CMake / Qt build outputs
 build/
@@ -89,6 +92,12 @@ docker-compose.override.yml
 postgres-data/
 pgdata/
 data/
+deploy/docker/.env
+deploy/dist/
+*.tar
+*.tar.gz
+*.tgz
+*.zip
 
 # Local scratch
 codeforces.cpp

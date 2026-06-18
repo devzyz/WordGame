@@ -5,6 +5,8 @@ import (
 	"errors"
 	"io"
 	"mime/multipart"
+	"regexp"
+	"strings"
 	"time"
 
 	"wordgame/internal/auth"
@@ -22,6 +24,14 @@ var (
 	ErrIconNotFound        = errors.New("icon not found")
 	ErrRefreshTokenInvalid = errors.New("refresh token invalid")
 )
+
+const (
+	maxUsernameLength = 30
+	minPasswordLength = 8
+	maxPasswordLength = 15
+)
+
+var passwordPattern = regexp.MustCompile(`^[a-zA-Z0-9_.@!?]+$`)
 
 // Service负责用户模块的业务逻辑
 type Service struct {
@@ -42,6 +52,10 @@ func NewService(repo Repository, resourceService ...*resource.Service) *Service 
 // Register完成用户注册逻辑
 // 注册时会先检查用户名是否存在，再对密码进行bcrypt加密，最后写入数据库
 func (s *Service) Register(req RegisterRequest) (*User, error) {
+	if !isValidUsername(req.Username) || !isValidPassword(req.Password) {
+		return nil, ErrPasswordInvalid
+	}
+
 	// 根据username查找一下，判断是否已经存在
 	if _, err := s.repo.FindUserByUsername(req.Username); err == nil {
 		return nil, ErrUserExists
@@ -185,6 +199,9 @@ func (s *Service) ChangePassword(userID int64, req ChangePasswordRequest) error 
 	if req.NewPassword != req.ConfirmPassword {
 		return ErrPasswordInvalid
 	}
+	if !isValidPassword(req.NewPassword) {
+		return ErrPasswordInvalid
+	}
 
 	u, err := s.repo.FindUserByID(userID)
 	if err != nil {
@@ -201,7 +218,11 @@ func (s *Service) ChangePassword(userID int64, req ChangePasswordRequest) error 
 		return err
 	}
 
-	return s.repo.UpdatePasswordByID(userID, passwordHash)
+	if err := s.repo.UpdatePasswordByID(userID, passwordHash); err != nil {
+		return err
+	}
+
+	return s.repo.RevokeRefreshTokensByUserID(userID)
 }
 
 /*
@@ -212,9 +233,13 @@ func (s *Service) ResetPassword(req ResetPasswordRequest) error {
 	if req.NewPassword != req.ConfirmPassword {
 		return ErrPasswordInvalid
 	}
+	if !isValidUsername(req.Username) || !isValidPassword(req.NewPassword) {
+		return ErrPasswordInvalid
+	}
 
 	// 简化版忘记密码先只校验用户存在，后续可以加验证码或邮件验证
-	if _, err := s.repo.FindUserByUsername(req.Username); err != nil {
+	u, err := s.repo.FindUserByUsername(req.Username)
+	if err != nil {
 		return err
 	}
 
@@ -223,7 +248,11 @@ func (s *Service) ResetPassword(req ResetPasswordRequest) error {
 		return err
 	}
 
-	return s.repo.UpdatePasswordByUsername(req.Username, passwordHash)
+	if err := s.repo.UpdatePasswordByUsername(req.Username, passwordHash); err != nil {
+		return err
+	}
+
+	return s.repo.RevokeRefreshTokensByUserID(u.ID)
 }
 
 /*
@@ -294,4 +323,46 @@ func hashPassword(password string) (string, error) {
 // checkPassword校验明文密码是否匹配数据库中的bcrypt hash
 func checkPassword(passwordHash string, password string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(passwordHash), []byte(password)) == nil
+}
+
+func isValidUsername(username string) bool {
+	if username == "" || len([]rune(username)) > maxUsernameLength {
+		return false
+	}
+
+	for _, r := range username {
+		if r == '_' || (r >= 'a' && r <= 'z') || (r >= 'A' && r <= 'Z') || (r >= '\u4e00' && r <= '\u9fa5') {
+			continue
+		}
+		return false
+	}
+
+	return true
+}
+
+func isValidPassword(password string) bool {
+	if len(password) < minPasswordLength || len(password) > maxPasswordLength {
+		return false
+	}
+	if !passwordPattern.MatchString(password) {
+		return false
+	}
+
+	categoryCount := 0
+	if strings.IndexFunc(password, func(r rune) bool { return r >= 'a' && r <= 'z' }) >= 0 {
+		categoryCount++
+	}
+	if strings.IndexFunc(password, func(r rune) bool { return r >= 'A' && r <= 'Z' }) >= 0 {
+		categoryCount++
+	}
+	if strings.IndexFunc(password, func(r rune) bool { return r >= '0' && r <= '9' }) >= 0 {
+		categoryCount++
+	}
+	if strings.IndexFunc(password, func(r rune) bool {
+		return r == '_' || r == '.' || r == '@' || r == '!' || r == '?'
+	}) >= 0 {
+		categoryCount++
+	}
+
+	return categoryCount >= 2
 }

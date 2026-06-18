@@ -45,6 +45,10 @@ func (h *Handler) Register(c *gin.Context) {
 			common.FailureError(c, apperr.ErrUserExists)
 			return
 		}
+		if errors.Is(err, ErrPasswordInvalid) {
+			common.FailureError(c, apperr.ErrSystemBadRequest)
+			return
+		}
 
 		common.FailureError(c, apperr.ErrSystemInternalError)
 		return

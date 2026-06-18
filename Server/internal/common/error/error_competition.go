@@ -1,7 +1,5 @@
 package apperr
 
-import "net/http"
-
 // 天梯赛模块错误码第二三位为03
 const (
 	CodeCompetitionEventNotFound ErrorCodes = 20301 // 比赛不存在
@@ -9,6 +7,6 @@ const (
 )
 
 var (
-	ErrCompetitionEventNotFound = NewAppError(http.StatusNotFound, CodeCompetitionEventNotFound)
-	ErrCompetitionRecordInvalid = NewAppError(http.StatusBadRequest, CodeCompetitionRecordInvalid)
+	ErrCompetitionEventNotFound = NewAppError(CodeCompetitionEventNotFound)
+	ErrCompetitionRecordInvalid = NewAppError(CodeCompetitionRecordInvalid)
 )

@@ -3,8 +3,6 @@
 
 #include <QObject>
 #include <QVariantList>
-#include <QSqlQuery>
-#include <QSqlError>
 
 class WordsManager : public QObject {
     Q_OBJECT

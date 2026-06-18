@@ -31,10 +31,9 @@ func Success(c *gin.Context, data any) {
 /*
  * Failure返回业务失败响应
  * @param c Gin请求上下文
- * @param status 保留的HTTP状态码参数
  * @param code 业务错误码
  */
-func Failure(c *gin.Context, status int, code apperr.ErrorCodes) {
+func Failure(c *gin.Context, code apperr.ErrorCodes) {
 	c.JSON(http.StatusOK, Response{
 		Code:    int(code),
 		Message: code.Message(),
@@ -52,5 +51,5 @@ func FailureError(c *gin.Context, err *apperr.AppError) {
 		err = apperr.ErrSystemInternalError
 	}
 
-	Failure(c, err.Status, err.Code)
+	Failure(c, err.Code)
 }

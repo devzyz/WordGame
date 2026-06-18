@@ -10,6 +10,7 @@ Item {
     property int bookId: 1
     property int category: 0
     property int state: 0
+    property bool allowEdit: false
     property var fullWordList: []
     readonly property bool hasWords: fullWordList.length > 0
 
@@ -22,6 +23,7 @@ Item {
 
         bookId: wordGamePage.bookId
         category: wordGamePage.category
+        allowEdit: wordGamePage.allowEdit
         hasWord: wordGamePage.hasWords
         wordId: bottomMain.wordId
         wordListIndex: bottomMain.wordListIndex

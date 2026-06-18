@@ -5,6 +5,7 @@
 *********************************************/
 import QtQuick 2.15
 
+// 官方词书同步进度条根组件。
 Item {
     id: progressRoot
 
@@ -16,12 +17,14 @@ Item {
     property color trackColor: "#DDE7DF"
     property color progressColor: "#2E7D32"
 
+    // 进度条轨道背景。
     Rectangle {
         id: progressTrack
         anchors.fill: parent
         radius: height / 2
         color: progressRoot.trackColor
 
+        // 当前同步进度填充条。
         Rectangle {
             id: progressFill
             anchors.left: parent.left
@@ -32,7 +35,9 @@ Item {
             color: progressRoot.progressColor
             visible: progressRoot.clampedValue > 0
 
+            // 进度变化时平滑过渡填充宽度。
             Behavior on width {
+                // 控制进度条宽度动画。
                 NumberAnimation {
                     duration: 120
                     easing.type: Easing.OutQuad

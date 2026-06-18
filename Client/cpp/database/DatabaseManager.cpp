@@ -315,11 +315,7 @@ bool DatabaseManager::runPackagedMigrations()
         "book_words.sql",
         "user_word_books.sql",
         "user_book_word_changes.sql",
-        "local_user_sync_state.sql",
-        "competition_events.sql",
-        "competition_records.sql",
-        "competition_record_words.sql",
-        "user_competition_ratings.sql"
+        "local_user_sync_state.sql"
     };
 
     if (!db.transaction()) {
@@ -342,11 +338,6 @@ bool DatabaseManager::runPackagedMigrations()
     }
 
     if (!setLocalMeta(db, "client_schema_version", "1")) {
-        db.rollback();
-        return false;
-    }
-
-    if (!setLocalMeta(db, "competition_schema_version", "1")) {
         db.rollback();
         return false;
     }
@@ -379,6 +370,19 @@ bool DatabaseManager::initSchema()
     }
 
     if (!ensureColumn(db, "local_user_sync_state", "last_upload_sync_at", "TEXT")) {
+        return false;
+    }
+
+    if (!execSchemaSql(db, R"SQL(
+        UPDATE books
+        SET server_book_id = NULL,
+            owner_user_id = 0,
+            source_type = 2,
+            allow_update = 0,
+            allow_delete = 0,
+            updated_at = CURRENT_TIMESTAMP
+        WHERE is_system = 1
+    )SQL")) {
         return false;
     }
 
@@ -540,18 +544,24 @@ bool DatabaseManager::importPackagedSeed()
             created_at, updated_at
         )
         SELECT
-            id, 0, 2, title, description, category, language, version,
+            NULL, 0, 2, title, description, category, language, version,
             CASE
                 WHEN word_count > 0 THEN word_count
                 ELSE (SELECT COUNT(*) FROM %1.seed_book_words WHERE book_id = seed_books.id AND status = 1)
             END,
             status, 1, 0, 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
         FROM %1.seed_books
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM books existing
+            WHERE existing.is_system = 1
+              AND existing.title = seed_books.title
+        )
     )SQL").arg(kSeedAlias);
 
     const QString insertWordsSql = QString(R"SQL(
         INSERT OR IGNORE INTO words (server_word_id, word, phonetic, audio, created_at, updated_at)
-        SELECT id, word, phonetic, audio, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        SELECT NULL, word, phonetic, audio, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
         FROM %1.seed_words
     )SQL").arg(kSeedAlias);
 
@@ -559,8 +569,9 @@ bool DatabaseManager::importPackagedSeed()
         INSERT OR IGNORE INTO book_words (book_id, word_id, translate, sort_order, status, created_at, updated_at)
         SELECT b.id, w.id, sbw.translate, sbw.sort_order, sbw.status, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
         FROM %1.seed_book_words sbw
+        INNER JOIN %1.seed_books sb ON sb.id = sbw.book_id
         INNER JOIN %1.seed_words sw ON sw.id = sbw.word_id
-        INNER JOIN books b ON b.owner_user_id = 0 AND b.server_book_id = sbw.book_id
+        INNER JOIN books b ON b.owner_user_id = 0 AND b.is_system = 1 AND b.title = sb.title
         INNER JOIN words w ON w.word = sw.word
         WHERE b.is_system = 1
     )SQL").arg(kSeedAlias);

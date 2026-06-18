@@ -1,0 +1,14 @@
+.git
+.vscode
+cache
+docs
+tests
+storage
+docker
+migrations/*.md
+configs/config.yaml
+.env
+Dockerfile.all-in-one
+*.exe
+*.test
+*.db

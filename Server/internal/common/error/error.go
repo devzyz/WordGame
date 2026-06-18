@@ -5,19 +5,16 @@ type ErrorCodes int
 
 // AppError 表示应用层错误
 type AppError struct {
-	Status int
-	Code   ErrorCodes
+	Code ErrorCodes
 }
 
 /*
  * NewAppError 创建应用层错误
- * @param status HTTP状态码
  * @param code 业务错误码
  */
-func NewAppError(status int, code ErrorCodes) *AppError {
+func NewAppError(code ErrorCodes) *AppError {
 	return &AppError{
-		Status: status,
-		Code:   code,
+		Code: code,
 	}
 }
 

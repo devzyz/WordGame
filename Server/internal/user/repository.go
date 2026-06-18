@@ -24,6 +24,7 @@ type Repository interface {
 	CreateRefreshToken(userID int64, tokenHash string, expiresAt time.Time) error
 	FindRefreshToken(tokenHash string) (*RefreshToken, error)
 	RevokeRefreshToken(tokenHash string) error
+	RevokeRefreshTokensByUserID(userID int64) error
 }
 
 // postgres的数据库，内部使用pgxpool连接池
@@ -237,6 +238,21 @@ func (repo *PostgresRepository) RevokeRefreshToken(tokenHash string) error {
 	`
 
 	_, err := repo.pool.Exec(context.Background(), query, tokenHash)
+	return err
+}
+
+/*
+ * RevokeRefreshTokensByUserID吊销指定用户的所有刷新令牌
+ * @param userID 用户ID
+ */
+func (repo *PostgresRepository) RevokeRefreshTokensByUserID(userID int64) error {
+	const query = `
+		UPDATE refresh_tokens
+		SET revoked_at = NOW(), updated_at = NOW()
+		WHERE user_id = $1 AND revoked_at IS NULL
+	`
+
+	_, err := repo.pool.Exec(context.Background(), query, userID)
 	return err
 }
 

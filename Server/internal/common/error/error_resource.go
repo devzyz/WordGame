@@ -1,7 +1,5 @@
 package apperr
 
-import "net/http"
-
 // 资源模块错误码第二三位为04
 const (
 	CodeResourceInvalidType ErrorCodes = 20401 // 资源类型不支持
@@ -10,7 +8,7 @@ const (
 )
 
 var (
-	ErrResourceInvalidType = NewAppError(http.StatusBadRequest, CodeResourceInvalidType)
-	ErrResourceUploadFail  = NewAppError(http.StatusInternalServerError, CodeResourceUploadFail)
-	ErrResourceNotFound    = NewAppError(http.StatusNotFound, CodeResourceNotFound)
+	ErrResourceInvalidType = NewAppError(CodeResourceInvalidType)
+	ErrResourceUploadFail  = NewAppError(CodeResourceUploadFail)
+	ErrResourceNotFound    = NewAppError(CodeResourceNotFound)
 )

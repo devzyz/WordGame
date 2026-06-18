@@ -8,6 +8,7 @@ import QtQuick.Effects
 import QtQuick.Controls
 import "../basic"
 
+// 本地词书卡片组件，展示词书封面、版本、更新和删除入口。
 Item {
     id: item
     width: 226
@@ -36,11 +37,13 @@ Item {
 
     scale: isDeleteStatus ? 1.0 : (mouseArea.containsMouse ? 1.03 : 1.0)
 
+    // 离屏渲染卡片主体内容，供 MultiEffect 做圆角遮罩。
     Item {
         id: innerItem
         anchors.fill: parent
         visible: false
 
+        // 展示词书封面图片。
         Image {
             id: img
             anchors.fill: parent
@@ -53,6 +56,7 @@ Item {
             source: item.source
         }
 
+        // 封面底部信息浮层，悬停时展开描述。
         Rectangle {
             id: bottomBgRect
 
@@ -97,7 +101,9 @@ Item {
 
                 opacity: mouseArea.containsMouse ? 1 : 0
 
+                // 描述文字悬停显示时做淡入淡出。
                 Behavior on opacity {
+                    // 控制描述文字透明度动画。
                     NumberAnimation {
                         duration: 200
                         easing.type: Easing.InOutQuad
@@ -105,13 +111,16 @@ Item {
                 }
             }
 
+            // 底部信息浮层高度随悬停状态过渡。
             Behavior on height {
+                // 控制底部信息浮层高度动画。
                 NumberAnimation {
                     duration: 200
                     easing.type: Easing.InOutQuad
                 }
             }
 
+            // 卡片右侧进入箭头。
             Image {
                 id: rightArrow
 
@@ -123,7 +132,9 @@ Item {
 
                 opacity: mouseArea.containsMouse ? 1 : 0
 
+                // 进入箭头随悬停状态淡入淡出。
                 Behavior on opacity {
+                    // 控制进入箭头透明度动画。
                     NumberAnimation {
                         duration: 200
                         easing.type: Easing.InOutQuad
@@ -142,6 +153,7 @@ Item {
         layer.enabled: true
     }
 
+    // 对离屏卡片主体应用圆角遮罩效果。
     MultiEffect {
         id: multiImgEffect
         anchors.fill: parent
@@ -150,6 +162,10 @@ Item {
         maskSource: maskRect
     }
 
+    // 离屏渲染卡片主体内容，供 MultiEffect 做圆角遮罩。
+    // 版本角标容器，官方词书才显示。
+    // 离屏渲染卡片主体内容，供 MultiEffect 做圆角遮罩。
+    // 离屏渲染卡片主体内容，供 MultiEffect 做圆角遮罩。
     Item {
         id: versionOverlay
         anchors.left: parent.left
@@ -160,12 +176,17 @@ Item {
         height: 22
         visible: item.showVersion
 
+        // 封面底部信息浮层，悬停时展开描述。
+        // 版本角标背景。
+        // 封面底部信息浮层，悬停时展开描述。
+        // 封面底部信息浮层，悬停时展开描述。
         Rectangle {
             anchors.fill: parent
             radius: 6
             color: "#DFFFFFFF"
         }
 
+        // 版本号和更新图标横向排列。
         Row {
             id: versionBadgeRow
             anchors.left: parent.left
@@ -174,6 +195,7 @@ Item {
             height: 16
             spacing: 5
 
+            // 显示当前本地词书版本号。
             Label {
                 text: "v" + item.bookVersion
                 color: "#2F3A2F"
@@ -183,6 +205,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
             }
 
+            // 有新版本时显示更新入口图标。
             Image {
                 id: updateIcon
                 width: 14
@@ -195,6 +218,7 @@ Item {
         }
     }
 
+    // 处理卡片点击和版本更新图标点击。
     MouseArea {
         id: mouseArea
         anchors.fill: parent
@@ -203,6 +227,7 @@ Item {
         enabled: !isDeleteStatus
         cursorShape: containsMouse? Qt.PointingHandCursor : Qt.ArrowCursor
 
+        // 点击更新图标时触发更新，否则打开词书练习页。
         onClicked: {
             var updatePos = item.mapFromItem(updateIcon, 0, 0)
             var updateLeft = updatePos.x
@@ -239,13 +264,16 @@ Item {
         enabled: deleteIsShow
         hoverEnabled: deleteIsShow
 
+        // 删除按钮显示/隐藏时做透明度过渡。
         Behavior on opacity {
+            // 控制删除按钮透明度动画。
             NumberAnimation {
                 duration: 200
                 easing.type: Easing.InOutQuad
             }
         }
 
+        // 删除按钮点击后把本地词书 ID 交给外层确认流程。
         onClicked: {
             // 只上报本地词书 ID，是否同步服务端解绑由 PracticePage 决定。
             item.deleteClicked(item.bookId)

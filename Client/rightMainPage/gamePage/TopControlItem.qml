@@ -13,6 +13,7 @@ Item {
 
     property int bookId: 1
     property int category: 0
+    property bool allowEdit: false
     property bool hasWord: true
     property int wordId: 1
     property int wordListIndex
@@ -29,7 +30,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             source: "qrc:/img/wordGamePage/modify.png"
             effectColor: "white"
-            visible: topControl.category === 1 && topControl.hasWord
+            visible: topControl.allowEdit && topControl.category === 1 && topControl.hasWord
 
             onClicked: {
                 console.log("插入按钮被点击：", topControl.bookId)
@@ -42,7 +43,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             source: "qrc:/img/leftMenuPage/setting.png"
             effectColor: "white"
-            visible: topControl.category === 1 && topControl.hasWord
+            visible: topControl.allowEdit && topControl.category === 1 && topControl.hasWord
 
             onClicked: {
                 console.log("修改按钮被点击：", topControl.bookId)
@@ -55,7 +56,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             source: "qrc:/img/wordGamePage/remove.png"
             effectColor: "white"
-            visible: topControl.category === 1 && topControl.hasWord
+            visible: topControl.allowEdit && topControl.category === 1 && topControl.hasWord
 
             onClicked: {
                 console.log("删除按钮被点击：", topControl.bookId)

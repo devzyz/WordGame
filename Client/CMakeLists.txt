@@ -16,6 +16,12 @@ qt_add_executable(appWordGame
     main.cpp
     cpp/database/DatabaseManager.h
     cpp/database/DatabaseManager.cpp
+    cpp/database/BooksDao.h
+    cpp/database/BooksDao.cpp
+    cpp/database/WordsDao.h
+    cpp/database/WordsDao.cpp
+    cpp/database/ResourceDao.h
+    cpp/database/ResourceDao.cpp
 
     cpp/database/BooksManager.h
     cpp/database/WordsManager.h
@@ -87,10 +93,10 @@ qt_add_qml_module(appWordGame
     QML_FILES rightMainPage/gamePage/TopControlItem.qml
     QML_FILES commonUI/Toast.qml
     QML_FILES rightMainPage/rightPage/settingChildrenQml/TopMenuItem.qml
-    SOURCES cpp/utils/singleton.h cpp/utils/singleton.cpp
+    SOURCES cpp/utils/singleton.h
     SOURCES cpp/user/usermgr.h cpp/user/usermgr.cpp
     SOURCES cpp/user/userdata.h cpp/user/userdata.cpp
-    SOURCES cpp/utils/const.h cpp/utils/const.cpp
+    SOURCES cpp/utils/const.h
     SOURCES cpp/utils/configmgr.h cpp/utils/configmgr.cpp
     RESOURCES config.ini
 )
@@ -116,10 +122,6 @@ set(CLIENT_MIGRATION_FILES
     "${CMAKE_CURRENT_SOURCE_DIR}/migrations/user_word_books.sql"
     "${CMAKE_CURRENT_SOURCE_DIR}/migrations/user_book_word_changes.sql"
     "${CMAKE_CURRENT_SOURCE_DIR}/migrations/local_user_sync_state.sql"
-    "${CMAKE_CURRENT_SOURCE_DIR}/migrations/competition_events.sql"
-    "${CMAKE_CURRENT_SOURCE_DIR}/migrations/competition_records.sql"
-    "${CMAKE_CURRENT_SOURCE_DIR}/migrations/competition_record_words.sql"
-    "${CMAKE_CURRENT_SOURCE_DIR}/migrations/user_competition_ratings.sql"
 )
 
 set(CLIENT_SEED_FILES

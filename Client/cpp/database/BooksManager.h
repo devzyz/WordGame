@@ -3,8 +3,6 @@
 
 #include <QObject>
 #include <QVariantList>
-#include <QSqlQuery>
-#include <QSqlError>
 
 class BooksManager: public QObject {
     Q_OBJECT
