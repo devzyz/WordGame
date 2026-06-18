@@ -30,7 +30,7 @@ services:
       WORDGAME_DB_USER: ${POSTGRES_USER:-wordgame}
       WORDGAME_DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       WORDGAME_DB_NAME: ${POSTGRES_DB:-wordgame}
-    command: ["sh", "/app/scripts/migrate-and-seed.sh"]
+    entrypoint: ["sh", "/app/scripts/migrate-and-seed.sh"]
     restart: "no"
 
   server:
