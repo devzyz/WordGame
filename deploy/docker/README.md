@@ -170,19 +170,3 @@ WORDGAME_SERVER_IMAGE=your-dockerhub-user/wordgame-server:v0.1.1
 docker compose pull
 docker compose up -d
 ```
-
-## 8. 本地构建测试
-
-如果你是开发者，还没有把镜像推送到 Docker Hub，可以使用本地构建方式：
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
-```
-
-此时会使用：
-
-```text
-../../Server/Dockerfile
-```
-
-从本地服务端源码构建镜像。
