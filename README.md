@@ -19,17 +19,3 @@ deploy/scripts/
 服务端 Docker 部署说明见：
 
 [deploy/docker/README.md](deploy/docker/README.md)
-
-本地构建服务端镜像示例：
-
-```bash
-sh deploy/scripts/build-server-image.sh wordgame-server:local
-```
-
-使用 Compose 本地构建并启动：
-
-```bash
-cd deploy/docker
-cp .env.example .env
-docker compose -f docker-compose.yml -f docker-compose.build.yml up --build
-```
